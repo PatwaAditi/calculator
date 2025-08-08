@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liquid Glass Calculator</title>
+<style>
+  :root {
+    --bg: #eef1f7;
+    --glass: rgba(255, 255, 255, 0.2);
+    --accent: #80aaf2;
+    --text: #1a1f2c;
+    --radius: 14px;
+    --gap: 10px;
+  }
+  * {
+    box-sizing: border-box;
+  }
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg);
+    }
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Segoe UI", sans-serif;
+  height: 100vh;
+  margin: 0;
+  background: linear-gradient(-45deg, #e0eafc, #cfdef3, #ffd1dc, #fce1ec);
+  background-size: 400% 400%;
+  animation: gradientShift 10s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+  .calculator {
+    width: 330px;
+    background: var(--glass);
+    backdrop-filter: blur(15px);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+  }
+  .display {
+    min-height: 60px;
+    text-align: right;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--text);
+    padding: 10px;
+    margin-bottom: 15px;
+    background: rgba(255,255,255,0.15);
+    border-radius: var(--radius);
+    box-shadow: inset 0 4px 6px rgba(0,0,0,0.05);
+    overflow-x: auto;
+  }
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--gap);
+  }
+  button {
+    height: 55px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius);
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(12px);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  }
+  button:hover {
+    background: rgba(255,255,255,0.35);
+    transform: translateY(-2px);
+  }
+  button:active {
+    transform: scale(0.96);
+  }
+  .op {
+    color: var(--accent);
+  }
+  .eq {
+    background: linear-gradient(180deg, var(--accent), #2f74ff);
+    color: white;
+  }
+</style>
+</head>
+<body>
+  <div class="calculator">
+    <div id="display" class="display">0</div>
+    <div class="keys">
+      <button class="op" data-action="clear">AC</button>
+      <button class="op" data-action="del">DEL</button>
+      <button class="op" data-value="/">/</button>
+      <button class="op" data-value="*">*</button>
+
+      <button data-value="7">7</button>
+      <button data-value="8">8</button>
+      <button data-value="9">9</button>
+      <button class="op" data-value="-">-</button>
+
+      <button data-value="4">4</button>
+      <button data-value="5">5</button>
+      <button data-value="6">6</button>
+      <button class="op" data-value="+">+</button>
+
+      <button data-value="1">1</button>
+      <button data-value="2">2</button>
+      <button data-value="3">3</button>
+      <button class="eq" data-action="equals">=</button>
+
+      <button data-value="0">0</button>
+      <button data-value=".">.</button>
+      <button data-value="(">(</button>
+      <button data-value=")">)</button>
+    </div>
+  </div>
+
+<script>
+  const display = document.getElementById('display');
+  let expression = "";
+
+  function updateDisplay() {
+    display.textContent = expression || "0";
+  }
+
+  document.querySelector('.keys').addEventListener('click', e => {
+    if (!e.target.matches('button')) return;
+    const btn = e.target;
+    const value = btn.dataset.value;
+    const action = btn.dataset.action;
+
+    if (value) {
+      expression += value;
+      updateDisplay();
+    } else if (action === "clear") {
+      expression = "";
+      updateDisplay();
+    } else if (action === "del") {
+      expression = expression.slice(0, -1);
+      updateDisplay();
+    } else if (action === "equals") {
+      try {
+        expression = String(Function('"use strict";return (' + expression + ')')());
+        updateDisplay();
+      } catch {
+        display.textContent = "Error";
+        expression = "";
+      }
+    }
+  });
+</script>
+</body>
+</html>
